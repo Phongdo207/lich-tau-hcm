@@ -1401,7 +1401,7 @@
 
     function setPod(pod) {
       state.pod = pod; state.carrier = 'ALL'; state.pol = 'ALL';
-      var CUT = addD(TODAY, -1);
+      var CUT = TODAY;
       ALL = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === pod && r.etd >= CUT; }).map(norm);
       var pols = []; ALL.forEach(function (t) { if (pols.indexOf(t.pol) < 0) pols.push(t.pol); });
       $('#polSelect').innerHTML = '<option value="ALL">Tất cả POL</option>' + pols.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join('');
@@ -1575,7 +1575,7 @@
       $('#upd').textContent = p2(u.getDate()) + '/' + p2(u.getMonth() + 1) + '/' + u.getFullYear() + ' ' + p2(u.getHours()) + ':' + p2(u.getMinutes());
       var ym = D.month.split('-'); $('#mon').textContent = ym[1] + '/' + ym[0];
       $('#podSelect').innerHTML = D.pods.map(function (p) {
-        var n = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === p.name && r.etd >= addD(TODAY, -1); }).length;
+        var n = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === p.name && r.etd >= TODAY; }).length;
         return '<option value="' + esc(p.name) + '">' + esc(p.name) + ' (' + esc(p.code) + ')' + (n ? '' : ' · đang cập nhật') + '</option>';
       }).join('');
       var hp = decodeURIComponent(location.hash.slice(1)).replace(/-/g, ' ').toUpperCase();
