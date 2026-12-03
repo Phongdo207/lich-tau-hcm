@@ -1294,7 +1294,7 @@
     function isDirect(r) { return /^(Đi thẳng|Direct)/i.test(r.ts || ''); }
     function routing(r) {
       if (isDirect(r)) return 'Direct';
-      if (/^via /i.test(r.ts || '')) return 'via ' + r.ts.slice(4).toUpperCase();
+      if (/^via /i.test(r.ts || '')) return r.ts.replace(/via (\S+)/gi, function (m, p) { return 'via ' + p.toUpperCase(); });
       var m = /\b([A-Z]{3})\b/.exec(r.ts || ''); return m ? 'via ' + m[1] : 'T/S';
     }
     function norm(r, i) {
