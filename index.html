@@ -1523,7 +1523,7 @@
       var box = $('#podPickList'), cur = state.pod;
       box.innerHTML = (D.pods || []).map(function (p) {
         var n = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === p.name && r.etd >= TODAY; }).length;
-        return '<label style="display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer"><input type="checkbox" value="' + p.name + '"' + (p.name === cur ? ' checked' : '') + (n ? '' : ' disabled') + '> ' + p.name + ' <span style="opacity:.6">(' + n + ')</span></label>';
+        return '<label style="display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer"><input type="checkbox" value="' + p.name + '"' + (p.name === cur ? ' checked' : '') + (n ? '' : ' disabled') + '> ' + p.name + '</label>';
       }).join('');
       $('#podPickModal').classList.add('open');
     }
