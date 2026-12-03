@@ -1145,6 +1145,12 @@
             </svg>
             <span>Tải Excel</span>
           </button>
+          <button type="button" id="btnExportMulti" class="btn-excel" style="margin-left:6px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            <span>Tải nhiều POD</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1512,7 +1518,8 @@
     }
     var dl = null;
     (function () { try { if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { dl = d; }, function () { dl = null; }); } catch (e) {} })();
-    function exportExcel() {
+    function exportExcel() { doExport([state.pod]); }
+    function openPodPicker() {
       var box = $('#podPickList'), cur = state.pod;
       box.innerHTML = (D.pods || []).map(function (p) {
         var n = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === p.name && r.etd >= TODAY; }).length;
@@ -1573,6 +1580,7 @@
       $('#searchInput').value = ''; save(); renderAll();
     });
     $('#btnExportExcel').addEventListener('click', exportExcel);
+    $('#btnExportMulti').addEventListener('click', openPodPicker);
     $('#podPickClose').addEventListener('click', function () { $('#podPickModal').classList.remove('open'); });
     $('#podPickModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
     $('#podPickGo').addEventListener('click', function () {
