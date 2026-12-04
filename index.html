@@ -1283,7 +1283,7 @@
     var TODAY = iso(new Date());
 
     var D = null, ALL = [], LIST = [];
-    var state = { pod: 'SHEKOU', carrier: 'ALL', routeType: 'ALL', pol: 'ALL', search: '', hidePast: false, sortBy: 'etd', sortDir: 'asc', selected: null };
+    var state = { pod: 'SHEKOU', carrier: [], routeType: 'ALL', pol: 'ALL', search: '', hidePast: false, sortBy: 'etd', sortDir: 'asc', selected: null };
     try {
       var sv = JSON.parse(localStorage.getItem('lt2') || 'null');
       if (sv) { if (sv.pod) state.pod = sv.pod; state.hidePast = !!sv.hidePast; if (sv.light) { document.body.classList.add('light-mode'); document.documentElement.classList.add('light-mode'); } }
@@ -1317,7 +1317,7 @@
     function getFiltered() {
       var q = state.search.trim().toLowerCase();
       var out = ALL.filter(function (t) {
-        if (state.carrier !== 'ALL' && t.carrier !== state.carrier) return false;
+        if (state.carrier.length && state.carrier.indexOf(t.carrier) < 0) return false;
         if (state.routeType === 'DIRECT' && !t.isDirect) return false;
         if (state.routeType === 'TRANSIT' && t.isDirect) return false;
         if (state.pol !== 'ALL' && t.pol !== state.pol) return false;
@@ -1345,9 +1345,9 @@
       var counts = {};
       ALL.forEach(function (t) { counts[t.carrier] = (counts[t.carrier] || 0) + 1; });
       var cs = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
-      var html = '<button type="button" class="btn-pill' + (state.carrier === 'ALL' ? ' active' : '') + '" data-carrier="ALL" aria-pressed="' + (state.carrier === 'ALL') + '">Tất cả</button>';
+      var html = '<button type="button" class="btn-pill' + (!state.carrier.length ? ' active' : '') + '" data-carrier="ALL" aria-pressed="' + (!state.carrier.length) + '">Tất cả</button>';
       cs.forEach(function (c) {
-        html += '<button type="button" class="btn-pill' + (state.carrier === c ? ' active' : '') + '" data-carrier="' + esc(c) + '" aria-pressed="' + (state.carrier === c) + '">' + esc(c) + '</button>';
+        html += '<button type="button" class="btn-pill' + (state.carrier.indexOf(c) >= 0 ? ' active' : '') + '" data-carrier="' + esc(c) + '" aria-pressed="' + (state.carrier.indexOf(c) >= 0) + '">' + esc(c) + '</button>';
       });
       $('#carrierGroup').innerHTML = html;
     }
@@ -1416,7 +1416,7 @@
     function renderAll() { renderCarriers(); syncControls(); renderTable(); }
 
     function setPod(pod) {
-      state.pod = pod; state.carrier = 'ALL'; state.pol = 'ALL';
+      state.pod = pod; state.carrier = []; state.pol = 'ALL';
       var CUT = TODAY;
       ALL = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === pod && r.etd >= CUT; }).map(norm);
       var pols = []; ALL.forEach(function (t) { if (pols.indexOf(t.pol) < 0) pols.push(t.pol); });
@@ -1567,7 +1567,9 @@
     $('#carrierGroup').addEventListener('click', function (e) {
       var b = e.target.closest('[data-carrier]'); if (!b) return;
       var c = b.getAttribute('data-carrier');
-      state.carrier = (state.carrier === c && c !== 'ALL') ? 'ALL' : c; renderAll();
+      var i = state.carrier.indexOf(c);
+      if (c === 'ALL') state.carrier = []; else if (i >= 0) state.carrier.splice(i, 1); else state.carrier.push(c);
+      renderAll();
     });
     $('#btnDirect').addEventListener('click', function () { state.routeType = state.routeType === 'DIRECT' ? 'ALL' : 'DIRECT'; renderAll(); });
     $('#btnTransit').addEventListener('click', function () { state.routeType = state.routeType === 'TRANSIT' ? 'ALL' : 'TRANSIT'; renderAll(); });
@@ -1576,7 +1578,7 @@
     $('#searchInput').addEventListener('input', function () { state.search = this.value; syncControls(); renderTable(); });
     $('#searchClear').addEventListener('click', function () { state.search = ''; $('#searchInput').value = ''; renderAll(); });
     $('#btnResetFilters').addEventListener('click', function () {
-      state.carrier = 'ALL'; state.routeType = 'ALL'; state.pol = 'ALL'; state.search = ''; state.hidePast = false;
+      state.carrier = []; state.routeType = 'ALL'; state.pol = 'ALL'; state.search = ''; state.hidePast = false;
       $('#searchInput').value = ''; save(); renderAll();
     });
     $('#btnExportExcel').addEventListener('click', exportExcel);
