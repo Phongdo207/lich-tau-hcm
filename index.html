@@ -1505,7 +1505,8 @@
           if (ci === 3 && red) s.font = { name: F, sz: 12, bold: true, color: { rgb: 'FF0000' } };
           if (ci === 7) s.fill = Y;
           if (ci === 8) s.alignment = { horizontal: 'right' };
-          put(r, ci, val, s, ci <= 2 ? 'dd/mm h:mm' : 'd/m');
+          if (ci === 1 || ci === 2) s.alignment = { horizontal: 'left' };
+          put(r, ci, val, s, ci <= 2 ? 'dd/mm h:mm' : ci === 4 ? 'dd/mm' : 'd/m');
         });
         r++;
       });
